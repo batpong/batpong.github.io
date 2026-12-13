@@ -1,7 +1,12 @@
 # Credits
 
-- **Table, net and net hardware (the default table):** made for the project owner's own Spin Rally project and rebuilt here in code (`scripts/table_look.gd`) with this game's own frame colours (graphite and orange); the net post and clamp are that project's own models.
+
+- **Table, net and net hardware (the default table):** made for the project owner's own Spin Rally project and rebuilt here in code (`scripts/table_look.gd`) with this game's own frame colours (`TABLE_FRAME_COLOURS`: navy, white and red to go with the arena, or graphite and orange; `TABLE_APRON_NAME` puts the arena name on the panels between the legs); the net post and clamp are that project's own models.
 - **Table top texture:** "Soft Sky-Blue Wavy Texture", supplied by the project owner (`assets/table/table_top.png`).
+- **Arena:** the pieces were made for the project owner's own Spin Rally project and are fitted here to this game's size and camera: the floor finish, the floor lamps, the crowd barriers, the roof, the hanging lamps, banners, lamp posts and scoreboard, the crowd code and the lamp rig code (`scripts/arena/`), and the truss and lamp models (`assets/arena/truss.glb`, `spot_fixture.glb`). Where everything stands, the colours, the lettering designs and the plain hall are this game's own.
+- **LED boards:** the LED cabinet model (`assets/arena/led_cabinet.glb`) and the board picture (`assets/arena/board_picture.jpg`) were made by the project owner.
+- **Crowd characters:** from the "Ultimate Animated Character Pack" by Quaternius, https://quaternius.com, licence CC0 1.0 (public domain). Eight of its characters are used (seven in everyday clothes and a doctor), with their Idle, Victory, Jump and Defeat animations baked into textures in the owner's Spin Rally project (`assets/crowd/`).
+- **Lettering fonts:** Montserrat, Copyright 2024 The Montserrat.Git Project Authors (https://github.com/JulietaUla/Montserrat.git), SIL Open Font Licence 1.1; licence text next to the font: `licences/Montserrat-OFL.txt` on this site. Oswald Bold, Copyright 2016 The Oswald Project Authors, SIL Open Font Licence 1.1; licence text: `licences/Oswald-OFL.txt` on this site.
 - **Sounds:** all 22 files in `assets/audio/` were made for the owner's Spin Rally project (synthesised there; no third-party audio).
 
 The two downloaded models are used under the Creative Commons Attribution 4.0 licence (CC BY 4.0, https://creativecommons.org/licenses/by/4.0/).
