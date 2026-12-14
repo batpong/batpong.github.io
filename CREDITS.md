@@ -1,7 +1,7 @@
 # Credits
 
 
-- **Table, net and net hardware (the default table):** made for the project owner's own Spin Rally project and rebuilt here in code (`scripts/table_look.gd`) with this game's own frame colours (`TABLE_FRAME_COLOURS`: navy, white and red to go with the arena, or graphite and orange; `TABLE_APRON_NAME` puts the arena name on the panels between the legs); the net post and clamp are that project's own models.
+- **Table, net and net hardware (the default table):** made for the project owner's own Spin Rally project and rebuilt here in code (`scripts/table_look.gd`) with this game's own frame colours (`TABLE_FRAME_COLOURS`: navy, white and red to go with the arena, or graphite and orange; `TABLE_APRON_NAME` puts the arena name on the panels between the legs); the net post is that project's own model, and the clip-on net clamp is built in this game's own code.
 - **Table top texture:** "Soft Sky-Blue Wavy Texture", supplied by the project owner (`assets/table/table_top.png`).
 - **Arena:** the pieces were made for the project owner's own Spin Rally project and are fitted here to this game's size and camera: the floor finish, the floor lamps, the crowd barriers, the roof, the hanging lamps, banners, lamp posts and scoreboard, the crowd code and the lamp rig code (`scripts/arena/`), and the truss and lamp models (`assets/arena/truss.glb`, `spot_fixture.glb`). Where everything stands, the colours, the lettering designs and the plain hall are this game's own.
 - **LED boards:** the LED cabinet model (`assets/arena/led_cabinet.glb`) and the board picture (`assets/arena/board_picture.jpg`) were made by the project owner.
