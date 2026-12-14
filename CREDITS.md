@@ -13,5 +13,5 @@ The two downloaded models are used under the Creative Commons Attribution 4.0 li
 
 - **Table (shown with `TABLE_STYLE := "model"`):** "ping pong" by alixor22, https://sketchfab.com/3d-models/ping-pong-c954dcfaec2744e381a30d09afbb6e47, licence CC BY 4.0.
   Changes: resized and repositioned for this game (stretched slightly to match the game's table and net); the spare bats and ball lying on its table top are not shown.
-- **Bat:** "Table Tennis Rackets (Ping Pong)" by AndrewHunt95, https://sketchfab.com/3d-models/table-tennis-rackets-ping-pong-ad3b85ec56d042af88e4e57db648eacb, licence CC BY 4.0.
-  Changes: resized and repositioned for this game; only the plain paddle is used, and its larger textures are shrunk to 1024 pixels.
+- **Bat and ball:** "Table Tennis Rackets (Ping Pong)" by AndrewHunt95, https://sketchfab.com/3d-models/table-tennis-rackets-ping-pong-ad3b85ec56d042af88e4e57db648eacb, licence CC BY 4.0.
+  Changes: resized and repositioned for this game; only the plain paddle and the loose ball are used, their larger textures are shrunk to 1024 pixels, the ball's orange colour picture is repainted white with its print kept, and the ball is given a faint glow of its own and is shown turning with its spin.
