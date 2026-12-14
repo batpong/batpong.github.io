@@ -3,7 +3,13 @@
 	<head>
 		<meta charset="utf-8">
 		<meta name="viewport" content="width=device-width, user-scalable=no, initial-scale=1.0">
+		<meta name="theme-color" content="#020b2e">
 		<title>BatLab</title>
+		<!--
+			BatLab's own page for the browser build. Godot fills in the $GODOT_... words when it exports.
+			The loading screen (#loading) stays up until the game says its first frames are drawn
+			(scripts/game.gd calls window.batlabReady), so nobody sees a half-built picture.
+		-->
 		<style>
 html, body, #canvas {
 	margin: 0;
@@ -13,7 +19,7 @@ html, body, #canvas {
 
 body {
 	color: white;
-	background-color: black;
+	background-color: #020b2e;
 	overflow: hidden;
 	touch-action: none;
 }
@@ -26,68 +32,292 @@ body {
 	outline: none;
 }
 
-#status, #status-splash, #status-progress {
+/* ---- loading screen ---- */
+
+#loading {
+	position: fixed;
+	inset: 0;
+	z-index: 10;
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	justify-content: center;
+	gap: clamp(18px, 4vh, 40px);
+	font-family: "Montserrat", "Avenir Next", "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+	background:
+		radial-gradient(ellipse 70% 55% at 50% 0%, rgba(255, 240, 216, 0.16), transparent 70%),
+		radial-gradient(ellipse 90% 70% at 50% 62%, #012169 0%, #020b2e 72%);
+	transition: opacity 0.45s ease;
+	user-select: none;
+	-webkit-user-select: none;
+}
+
+#loading.done {
+	opacity: 0;
+	pointer-events: none;
+}
+
+.wordmark {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	gap: 12px;
+}
+
+.wordmark h1 {
+	margin: 0;
+	font-size: clamp(40px, 9vw, 84px);
+	font-weight: 800;
+	letter-spacing: 0.16em;
+	margin-right: -0.16em;   /* letter-spacing adds a gap after the last letter */
+	line-height: 1;
+	text-shadow: 0 6px 30px rgba(0, 0, 0, 0.45);
+}
+
+.wordmark .stripe {
+	display: flex;
+	width: clamp(120px, 26vw, 240px);
+	height: 6px;
+	border-radius: 3px;
+	overflow: hidden;
+}
+
+.wordmark .stripe i {
+	flex: 1;
+}
+
+.wordmark .stripe i:nth-child(1) { background: #c8102e; }
+.wordmark .stripe i:nth-child(2) { background: #ffffff; }
+.wordmark .stripe i:nth-child(3) { background: #3b6be0; }
+
+/* A little rally seen from the side: two bats, a table, a net and a ball. */
+.rally {
+	--w: clamp(200px, 44vw, 340px);
+	--cross: 0.95s;              /* time for the ball to cross the table once */
+	position: relative;
+	width: var(--w);
+	height: 86px;
+}
+
+.rally .table {
+	position: absolute;
+	left: 12%;
+	right: 12%;
+	bottom: 14px;
+	height: 5px;
+	border-radius: 3px;
+	background: #ffffff;
+	box-shadow: 0 10px 24px rgba(0, 0, 0, 0.5);
+}
+
+.rally .table::before,     /* the legs */
+.rally .table::after {
+	content: "";
+	position: absolute;
+	top: 5px;
+	width: 4px;
+	height: 14px;
+	background: #0c1c55;
+	border: 1px solid rgba(255, 255, 255, 0.35);
+	border-top: 0;
+}
+
+.rally .table::before { left: 14%; }
+.rally .table::after { right: 14%; }
+
+.rally .net {
+	position: absolute;
+	left: calc(50% - 1px);
+	bottom: 19px;
+	width: 2px;
+	height: 13px;
+	background: rgba(255, 255, 255, 0.75);
+}
+
+.rally .bat {
+	position: absolute;
+	bottom: 34px;
+	width: 9px;
+	height: 26px;
+	border-radius: 5px;
+	transform-origin: 50% 100%;
+}
+
+.rally .bat.left {
+	left: 3%;
+	background: #c8102e;
+	animation: swing-left calc(var(--cross) * 2) linear infinite;
+}
+
+.rally .bat.right {
+	right: 3%;
+	background: #3b6be0;
+	animation: swing-right calc(var(--cross) * 2) linear infinite;
+}
+
+.rally .track {             /* carries the ball left and right */
+	position: absolute;
+	left: 7%;
+	right: 7%;
+	bottom: 19px;
+	height: 0;
+}
+
+.rally .across {
+	position: absolute;
+	left: 0;
+	width: 100%;
+	animation: across var(--cross) linear infinite alternate;
+}
+
+.rally .ball {              /* rises and falls */
+	position: absolute;
+	left: -5px;
+	bottom: 0;
+	width: 10px;
+	height: 10px;
+	border-radius: 50%;
+	background: #ffffff;
+	box-shadow: 0 0 12px rgba(255, 255, 255, 0.7);
+	animation: bounce var(--cross) infinite;
+}
+
+@keyframes across {
+	from { transform: translateX(0); }
+	to { transform: translateX(100%); }
+}
+
+@keyframes bounce {
+	0% { transform: translateY(-24px); animation-timing-function: cubic-bezier(0.2, 0.6, 0.5, 1); }
+	32% { transform: translateY(-50px); animation-timing-function: cubic-bezier(0.5, 0, 0.9, 0.5); }
+	76% { transform: translateY(0); animation-timing-function: cubic-bezier(0.15, 0.7, 0.5, 1); }
+	100% { transform: translateY(-24px); }
+}
+
+@keyframes swing-left {
+	0% { transform: rotate(24deg); }
+	12% { transform: rotate(-4deg); }
+	50%, 88% { transform: rotate(-14deg); }
+	100% { transform: rotate(24deg); }
+}
+
+@keyframes swing-right {
+	0%, 38% { transform: rotate(14deg); }
+	50% { transform: rotate(-24deg); }
+	62% { transform: rotate(4deg); }
+	100% { transform: rotate(14deg); }
+}
+
+.progress {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	gap: 12px;
+	width: min(340px, 72vw);
+}
+
+.bar {
+	position: relative;
+	width: 100%;
+	height: 8px;
+	border-radius: 4px;
+	overflow: hidden;
+	background: rgba(255, 255, 255, 0.14);
+	box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.12);
+}
+
+.bar .fill {
+	width: 0%;
+	height: 100%;
+	border-radius: 4px;
+	background: linear-gradient(90deg, #c8102e, #ff4d63);
+	transition: width 0.2s ease-out;
+}
+
+/* After the download: a light sweeps along the full bar while the game starts up. */
+.bar.busy .fill {
+	width: 100% !important;
+	background: linear-gradient(90deg, #c8102e 0%, #c8102e 35%, #ffd0d6 50%, #c8102e 65%, #c8102e 100%);
+	background-size: 250% 100%;
+	animation: sweep 1.2s linear infinite;
+}
+
+@keyframes sweep {
+	from { background-position: 100% 0; }
+	to { background-position: -66% 0; }
+}
+
+.label {
+	display: flex;
+	justify-content: space-between;
+	width: 100%;
+	font-size: 13px;
+	font-weight: 600;
+	letter-spacing: 0.08em;
+	text-transform: uppercase;
+	font-variant-numeric: tabular-nums;
+	color: rgba(255, 255, 255, 0.86);
+}
+
+.label #load-detail {
+	color: rgba(255, 255, 255, 0.55);
+}
+
+#tip {
 	position: absolute;
 	left: 0;
 	right: 0;
-}
-
-#status, #status-splash {
-	top: 0;
-	bottom: 0;
-}
-
-#status {
-	background-color: #242424;
-	display: flex;
-	flex-direction: column;
-	justify-content: center;
-	align-items: center;
-	visibility: hidden;
-}
-
-#status-splash {
-	max-height: 100%;
-	max-width: 100%;
-	margin: auto;
-}
-
-#status-splash.show-image--false {
-	display: none;
-}
-
-#status-splash.fullsize--true {
-	height: 100%;
-	width: 100%;
-	object-fit: contain;
-}
-
-#status-splash.use-filter--false {
-	image-rendering: pixelated;
-}
-
-#status-progress, #status-notice {
-	display: none;
-}
-
-#status-progress {
-	bottom: 10%;
-	width: 50%;
-	margin: 0 auto;
-}
-
-#status-notice {
-	background-color: #5b3943;
-	border-radius: 0.5rem;
-	border: 1px solid #9b3943;
-	color: #e0e0e0;
-	font-family: 'Noto Sans', 'Droid Sans', Arial, sans-serif;
-	line-height: 1.3;
-	margin: 0 2rem;
-	overflow: hidden;
-	padding: 1rem;
+	bottom: clamp(18px, 6vh, 48px);
+	padding: 0 24px;
 	text-align: center;
-	z-index: 1;
+	font-size: 14px;
+	font-weight: 500;
+	color: rgba(255, 255, 255, 0.7);
+	transition: opacity 0.35s ease;
+}
+
+#tip.swap {
+	opacity: 0;
+}
+
+#tip b {
+	color: #ffffff;
+	font-weight: 700;
+}
+
+#notice {
+	display: none;
+	max-width: min(520px, 84vw);
+	padding: 16px 20px;
+	border-radius: 10px;
+	border: 1px solid #c8102e;
+	background: rgba(200, 16, 46, 0.18);
+	color: #ffffff;
+	font-size: 14px;
+	line-height: 1.45;
+	text-align: center;
+}
+
+#loading.failed .rally,
+#loading.failed .progress,
+#loading.failed #tip {
+	display: none;
+}
+
+#loading.failed #notice {
+	display: block;
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.rally .across, .rally .ball, .rally .bat, .bar.busy .fill {
+		animation: none;
+	}
+	.rally .ball { transform: translateY(-30px); }
+	.rally .across { transform: translateX(30%); }
+}
+
+@media (max-height: 420px) {
+	.rally { display: none; }
 }
 		</style>
 		<link id="-gd-engine-icon" rel="icon" type="image/png" href="index.icon.png" />
@@ -100,119 +330,161 @@ body {
 		</canvas>
 
 		<noscript>
-			Your browser does not support JavaScript.
+			BatLab needs JavaScript to run. Please turn it on and reload the page.
 		</noscript>
 
-		<div id="status">
-			<img id="status-splash" class="show-image--true fullsize--true use-filter--true" src="index.png" alt="">
-			<progress id="status-progress"></progress>
-			<div id="status-notice"></div>
+		<div id="loading" role="status" aria-live="polite">
+			<div class="wordmark">
+				<h1>BATLAB</h1>
+				<div class="stripe"><i></i><i></i><i></i></div>
+			</div>
+
+			<div class="rally" aria-hidden="true">
+				<div class="bat left"></div>
+				<div class="bat right"></div>
+				<div class="table"></div>
+				<div class="net"></div>
+				<div class="track"><div class="across"><div class="ball"></div></div></div>
+			</div>
+
+			<div class="progress">
+				<div class="bar" id="load-bar"><div class="fill" id="load-fill"></div></div>
+				<div class="label"><span id="load-text">Loading</span><span id="load-detail"></span></div>
+			</div>
+
+			<div id="notice"></div>
+			<div id="tip"></div>
 		</div>
 
 		<script src="index.js"></script>
 		<script>
-const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":21292164,"index.wasm":39514754},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
+const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":21293748,"index.wasm":39514754},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
 const GODOT_THREADS_ENABLED = false;
 const engine = new Engine(GODOT_CONFIG);
 
 (function () {
-	const statusOverlay = document.getElementById('status');
-	const statusProgress = document.getElementById('status-progress');
-	const statusNotice = document.getElementById('status-notice');
+	const screen = document.getElementById('loading');
+	const bar = document.getElementById('load-bar');
+	const fill = document.getElementById('load-fill');
+	const text = document.getElementById('load-text');
+	const detail = document.getElementById('load-detail');
+	const notice = document.getElementById('notice');
+	const tip = document.getElementById('tip');
 
-	let initializing = true;
-	let statusMode = '';
+	// ---- tips, one at a time ----
+	const tips = [
+		'<b>Move the mouse</b> to move the bat. No button needed.',
+		'Swipe <b>harder</b> for more topspin.',
+		'Hold the <b>right mouse button</b> as you hit for backspin.',
+		'Hold <b>A</b> or <b>D</b> as you hit for sidespin.',
+		'Press <b>C</b> to change the camera.',
+		'Sound starts after your <b>first click</b> on the page.',
+	];
+	let tipIndex = Math.floor(Math.random() * tips.length);
+	tip.innerHTML = tips[tipIndex];
+	const tipTimer = setInterval(() => {
+		tip.classList.add('swap');
+		setTimeout(() => {
+			tipIndex = (tipIndex + 1) % tips.length;
+			tip.innerHTML = tips[tipIndex];
+			tip.classList.remove('swap');
+		}, 350);
+	}, 3800);
 
-	function setStatusMode(mode) {
-		if (statusMode === mode || !initializing) {
-			return;
-		}
-		if (mode === 'hidden') {
-			statusOverlay.remove();
-			initializing = false;
-			return;
-		}
-		statusOverlay.style.visibility = 'visible';
-		statusProgress.style.display = mode === 'progress' ? 'block' : 'none';
-		statusNotice.style.display = mode === 'notice' ? 'block' : 'none';
-		statusMode = mode;
+	// ---- progress ----
+	let finished = false;
+
+	function megabytes(bytes) {
+		return (bytes / 1048576).toFixed(0);
 	}
 
-	function setStatusNotice(text) {
-		while (statusNotice.lastChild) {
-			statusNotice.removeChild(statusNotice.lastChild);
+	function showProgress(current, total) {
+		if (finished) {
+			return;
 		}
-		const lines = text.split('\n');
-		lines.forEach((line) => {
-			statusNotice.appendChild(document.createTextNode(line));
-			statusNotice.appendChild(document.createElement('br'));
-		});
+		if (current > 0 && total > 0 && current < total) {
+			const share = Math.min(current / total, 1);
+			bar.classList.remove('busy');
+			fill.style.width = (share * 100).toFixed(1) + '%';
+			text.textContent = 'Loading ' + Math.floor(share * 100) + '%';
+			detail.textContent = megabytes(current) + ' / ' + megabytes(total) + ' MB';
+		} else if (current > 0) {
+			showStarting('Starting the game');
+		}
 	}
 
-	function displayFailureNotice(err) {
+	function showStarting(message) {
+		if (finished) {
+			return;
+		}
+		bar.classList.add('busy');
+		text.textContent = message;
+		detail.textContent = '';
+	}
+
+	function hide() {
+		if (finished) {
+			return;
+		}
+		finished = true;
+		clearInterval(tipTimer);
+		screen.classList.add('done');
+		setTimeout(() => screen.remove(), 600);
+		const canvas = document.getElementById('canvas');
+		if (canvas) {
+			canvas.focus();
+		}
+	}
+
+	function fail(err) {
 		console.error(err);
-		if (err instanceof Error) {
-			setStatusNotice(err.message);
+		let message = 'Something went wrong while loading. Please reload the page.';
+		if (err instanceof Error && err.message) {
+			message = err.message;
 		} else if (typeof err === 'string') {
-			setStatusNotice(err);
-		} else {
-			setStatusNotice('An unknown error occurred.');
+			message = err;
 		}
-		setStatusMode('notice');
-		initializing = false;
+		finished = true;
+		clearInterval(tipTimer);
+		notice.textContent = '';
+		message.split('\n').forEach((line) => {
+			notice.appendChild(document.createTextNode(line));
+			notice.appendChild(document.createElement('br'));
+		});
+		screen.classList.add('failed');
 	}
+
+	// The game calls this once its first frames are on screen (scripts/game.gd).
+	let gameReady = false;
+	let engineStarted = false;
+	window.batlabReady = function () {
+		gameReady = true;
+		if (engineStarted) {
+			hide();
+		}
+	};
 
 	const missing = Engine.getMissingFeatures({
 		threads: GODOT_THREADS_ENABLED,
 	});
 
 	if (missing.length !== 0) {
-		if (GODOT_CONFIG['serviceWorker'] && GODOT_CONFIG['ensureCrossOriginIsolationHeaders'] && 'serviceWorker' in navigator) {
-			let serviceWorkerRegistrationPromise;
-			try {
-				serviceWorkerRegistrationPromise = navigator.serviceWorker.getRegistration();
-			} catch (err) {
-				serviceWorkerRegistrationPromise = Promise.reject(new Error('Service worker registration failed.'));
-			}
-			// There's a chance that installing the service worker would fix the issue
-			Promise.race([
-				serviceWorkerRegistrationPromise.then((registration) => {
-					if (registration != null) {
-						return Promise.reject(new Error('Service worker already exists.'));
-					}
-					return registration;
-				}).then(() => engine.installServiceWorker()),
-				// For some reason, `getRegistration()` can stall
-				new Promise((resolve) => {
-					setTimeout(() => resolve(), 2000);
-				}),
-			]).then(() => {
-				// Reload if there was no error.
-				window.location.reload();
-			}).catch((err) => {
-				console.error('Error while registering service worker:', err);
-			});
-		} else {
-			// Display the message as usual
-			const missingMsg = 'Error\nThe following features required to run Godot projects on the Web are missing:\n';
-			displayFailureNotice(missingMsg + missing.join('\n'));
-		}
-	} else {
-		setStatusMode('progress');
-		engine.startGame({
-			'onProgress': function (current, total) {
-				if (current > 0 && total > 0) {
-					statusProgress.value = current;
-					statusProgress.max = total;
-				} else {
-					statusProgress.removeAttribute('value');
-					statusProgress.removeAttribute('max');
-				}
-			},
-		}).then(() => {
-			setStatusMode('hidden');
-		}, displayFailureNotice);
+		fail('This browser is missing something BatLab needs:\n' + missing.join('\n'));
+		return;
 	}
+
+	engine.startGame({
+		'onProgress': showProgress,
+	}).then(() => {
+		engineStarted = true;
+		if (gameReady) {
+			hide();
+			return;
+		}
+		showStarting('Setting up the arena');
+		// If the game never reports back, do not leave the screen up for ever.
+		setTimeout(hide, 10000);
+	}, fail);
 }());
 		</script>
 	</body>
